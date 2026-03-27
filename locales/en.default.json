@@ -267,6 +267,242 @@
     }
   },
   "sections": {
+    "footer_info": {
+      "name": "Footer info",
+      "blocks": {
+        "info_column": {
+          "name": "Info column",
+          "settings": {
+            "title": { "label": "Title" },
+            "text": { "label": "Text" },
+            "link_url": { "label": "Link (optional)" }
+          }
+        }
+      },
+      "form": {
+        "success": "Thanks for subscribing!"
+      },
+      "settings": {
+        "header_colors": { "content": "Colors" },
+        "gradient_start": { "label": "Gradient start color" },
+        "gradient_end": { "label": "Gradient end color" },
+        "text_color": { "label": "Text color" },
+        "header_pattern": { "content": "Background pattern" },
+        "bg_image": {
+          "label": "Pattern image",
+          "info": "Upload a pattern image. A default SVG is used if empty."
+        },
+        "pattern_opacity": { "label": "Pattern opacity" },
+        "header_columns": { "content": "Info columns" },
+        "show_divider": { "label": "Show divider between columns and newsletter" },
+        "header_newsletter": { "content": "Newsletter" },
+        "newsletter_heading": { "label": "Heading" },
+        "heading_tag": { "label": "Heading HTML tag" },
+        "newsletter_subheading": { "label": "Subheading" },
+        "email_placeholder": { "label": "Email placeholder" },
+        "button_label": { "label": "Button label" },
+        "header_spacing": { "content": "Spacing" },
+        "padding_top": { "label": "Padding top" },
+        "padding_bottom": { "label": "Padding bottom" }
+      }
+    },
+    "featured_blog_posts": {
+      "name": "Featured blog posts",
+      "placeholder_title": "Blog title",
+      "navigation": "Slider navigation",
+      "prev": "Previous article",
+      "next": "Next article",
+      "settings": {
+        "header_colors": { "content": "Colors" },
+        "bg_color": { "label": "Background color" },
+        "text_color": { "label": "Text color" },
+        "label_color": { "label": "Eyebrow color" },
+        "number_color": { "label": "Number color" },
+        "header_content": { "content": "Content" },
+        "eyebrow": { "label": "Eyebrow label" },
+        "heading": { "label": "Heading" },
+        "heading_tag": { "label": "Heading HTML tag" },
+        "button_label": { "label": "Button label" },
+        "button_url": { "label": "Button link" },
+        "header_blog": { "content": "Blog" },
+        "blog": { "label": "Blog" },
+        "articles_count": { "label": "Number of articles" },
+        "header_slider": { "content": "Slider" },
+        "slides_desktop": {
+          "label": "Slides on desktop",
+          "info": "Value ÷ 10 = slides shown. e.g. 24 = 2.4 slides (shows partial 3rd)"
+        },
+        "slides_tablet": { "label": "Slides on tablet" },
+        "slides_mobile": { "label": "Slides on mobile" },
+        "stagger_offset": { "label": "Vertical stagger offset" },
+        "header_spacing": { "content": "Spacing" },
+        "padding_top": { "label": "Padding top" },
+        "padding_bottom": { "label": "Padding bottom" }
+      }
+    },
+    "style_guide_banner": {
+      "name": "Style guide banner",
+      "settings": {
+        "header_media": { "content": "Media" },
+        "image": { "label": "Image" },
+        "min_height": { "label": "Minimum height" },
+        "header_overlay": { "content": "Gradient overlay" },
+        "overlay_top_opacity": { "label": "Top opacity (transparent)" },
+        "overlay_bottom_opacity": { "label": "Bottom opacity (dark)" },
+        "header_content": { "content": "Content" },
+        "text_color": { "label": "Text color" },
+        "content_offset": {
+          "label": "Bottom spacing",
+          "info": "Distance from the bottom of the banner to the content"
+        },
+        "heading": { "label": "Heading" },
+        "heading_tag": { "label": "Heading HTML tag" },
+        "subheading": { "label": "Subheading" },
+        "header_button": { "content": "Button" },
+        "button_label": { "label": "Button label" },
+        "button_url": { "label": "Button link" }
+      }
+    },
+    "featured_collections_grid": {
+      "name": "Featured collections",
+      "blocks": {
+        "collection_card": {
+          "name": "Collection",
+          "settings": {
+            "collection": { "label": "Collection" },
+            "description": { "label": "Description" },
+            "button_label": { "label": "Button label" },
+            "image_ratio": { "label": "Image ratio" }
+          }
+        }
+      },
+      "settings": {
+        "header_colors": { "content": "Colors" },
+        "bg_color": { "label": "Background color" },
+        "text_color": { "label": "Text color" },
+        "label_color": { "label": "Eyebrow color" },
+        "header_content": { "content": "Content" },
+        "eyebrow": { "label": "Eyebrow label" },
+        "heading": { "label": "Heading" },
+        "heading_tag": { "label": "Heading HTML tag" },
+        "header_spacing": { "content": "Spacing" },
+        "padding_top": { "label": "Padding top" },
+        "padding_bottom": { "label": "Padding bottom" }
+      }
+    },
+    "image_with_text_rich": {
+      "name": "Image with text",
+      "blocks": {
+        "feature": {
+          "name": "Feature item",
+          "settings": {
+            "title": { "label": "Title" },
+            "text": { "label": "Text" }
+          }
+        },
+        "divider": { "name": "Divider" }
+      },
+      "settings": {
+        "header_colors": { "content": "Colors" },
+        "bg_color": { "label": "Background color" },
+        "text_color": { "label": "Text color" },
+        "label_color": { "label": "Eyebrow color" },
+        "header_layout": { "content": "Layout" },
+        "image_position": { "label": "Image position" },
+        "content_width": { "label": "Content column width" },
+        "header_content": { "content": "Content" },
+        "eyebrow": { "label": "Eyebrow label" },
+        "heading": { "label": "Heading" },
+        "heading_tag": { "label": "Heading HTML tag" },
+        "description": { "label": "Description" },
+        "header_button": { "content": "Button (optional)" },
+        "button_label": { "label": "Button label" },
+        "button_url": { "label": "Button link" },
+        "header_image": { "content": "Image" },
+        "image": { "label": "Image" },
+        "header_spacing": { "content": "Spacing" },
+        "padding_top": { "label": "Padding top" },
+        "padding_bottom": { "label": "Padding bottom" }
+      }
+    },
+    "craft_statement": {
+      "name": "Craft statement",
+      "blocks": {
+        "promise": {
+          "name": "Promise item",
+          "settings": {
+            "text": { "label": "Text" }
+          }
+        }
+      },
+      "settings": {
+        "header_colors": { "content": "Colors" },
+        "bg_color": { "label": "Background color" },
+        "text_color": { "label": "Text color" },
+        "label_color": { "label": "Label & eyebrow color" },
+        "header_pattern": { "content": "Background pattern" },
+        "bg_image": {
+          "label": "Pattern image",
+          "info": "Upload an organic/texture image. A default SVG pattern is used if empty."
+        },
+        "pattern_opacity": { "label": "Pattern opacity" },
+        "header_content": { "content": "Content" },
+        "eyebrow": { "label": "Eyebrow label" },
+        "heading": { "label": "Heading" },
+        "heading_tag": { "label": "Heading HTML tag" },
+        "promises_label": { "label": "Promises column label" },
+        "header_spacing": { "content": "Spacing" },
+        "padding_top": { "label": "Padding top" },
+        "padding_bottom": { "label": "Padding bottom" }
+      }
+    },
+    "bestsellers_slider": {
+      "name": "Bestsellers slider",
+      "placeholder_title": "Product name",
+      "settings": {
+        "header_colors": { "content": "Colors" },
+        "bg_color": { "label": "Background color" },
+        "text_color": { "label": "Text color" },
+        "accent_color": { "label": "Active dot color" },
+        "header_content": { "content": "Content" },
+        "subheading": { "label": "Subheading" },
+        "heading": { "label": "Heading" },
+        "header_products": { "content": "Products" },
+        "products": { "label": "Products" },
+        "header_slider": { "content": "Slider" },
+        "slides_desktop": { "label": "Slides on desktop" },
+        "slides_tablet": { "label": "Slides on tablet" },
+        "slides_mobile": { "label": "Slides on mobile" },
+        "gap": { "label": "Gap between slides" },
+        "autoplay": { "label": "Enable autoplay" },
+        "autoplay_speed": { "label": "Autoplay speed" },
+        "header_button": { "content": "Button" },
+        "button_label": { "label": "Button label" },
+        "button_url": { "label": "Button link" }
+      }
+    },
+    "hero_banner": {
+      "name": "Hero banner",
+      "settings": {
+        "header_media": { "content": "Media" },
+        "image": { "label": "Image" },
+        "min_height": { "label": "Minimum height" },
+        "overlay_opacity": { "label": "Image overlay opacity" },
+        "header_content": { "content": "Content" },
+        "text_color": { "label": "Text color" },
+        "content_alignment": { "label": "Horizontal alignment" },
+        "content_position": { "label": "Vertical position" },
+        "subheading": { "label": "Subheading" },
+        "heading": { "label": "Heading" },
+        "heading_tag": { "label": "Heading HTML tag" },
+        "description": { "label": "Description" },
+        "header_buttons": { "content": "Buttons" },
+        "button_primary_label": { "label": "Primary button label" },
+        "button_primary_url": { "label": "Primary button link" },
+        "button_secondary_label": { "label": "Secondary button label" },
+        "button_secondary_url": { "label": "Secondary button link" }
+      }
+    },
     "about_heat_home": {
       "name": "About Heat Blued",
       "settings": {
@@ -669,6 +905,20 @@
       "expiration_date": "Expires {{ expires_on }}",
       "copy_code_success": "Code copied successfully",
       "expired": "Expired"
+    }
+  },
+  "options": {
+    "alignment": {
+      "left": "Left",
+      "center": "Center",
+      "right": "Right"
+    },
+    "position": {
+      "top": "Top",
+      "middle": "Middle",
+      "bottom": "Bottom",
+      "left": "Left",
+      "right": "Right"
     }
   },
   "recipient": {

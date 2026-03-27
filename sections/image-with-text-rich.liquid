@@ -1,0 +1,431 @@
+<section
+  class="iwtr iwtr--img-{{ section.settings.image_position }}"
+  style="
+    --iwtr-bg: {{ section.settings.bg_color }};
+    --iwtr-text: {{ section.settings.text_color }};
+    --iwtr-label: {{ section.settings.label_color }};
+    --iwtr-pt: {{ section.settings.padding_top }}px;
+    --iwtr-pb: {{ section.settings.padding_bottom }}px;
+    --iwtr-content-width: {{ section.settings.content_width }};
+  "
+>
+  <div class="iwtr__inner">
+
+    <!-- ── Content column ── -->
+    <div class="iwtr__content">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="iwtr__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <{{ section.settings.heading_tag }} class="iwtr__heading">
+          {{- section.settings.heading -}}
+        </{{ section.settings.heading_tag }}>
+      {%- endif -%}
+
+      {%- if section.settings.description != blank -%}
+        <div class="iwtr__description">{{ section.settings.description }}</div>
+      {%- endif -%}
+
+      {%- if section.blocks.size > 0 -%}
+        <div class="iwtr__features">
+          {%- for block in section.blocks -%}
+            {%- case block.type -%}
+              {%- when 'feature' -%}
+                <div class="iwtr__feature" {{ block.shopify_attributes }}>
+                  {%- if block.settings.title != blank -%}
+                    <p class="iwtr__feature-title">{{ block.settings.title | escape }}</p>
+                  {%- endif -%}
+                  {%- if block.settings.text != blank -%}
+                    <p class="iwtr__feature-text">{{ block.settings.text | escape }}</p>
+                  {%- endif -%}
+                </div>
+              {%- when 'divider' -%}
+                <hr class="iwtr__divider" {{ block.shopify_attributes }}>
+            {%- endcase -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.button_label != blank -%}
+        <a href="{{ section.settings.button_url }}" class="iwtr__btn">
+          {{ section.settings.button_label | escape }}
+        </a>
+      {%- endif -%}
+    </div>
+
+    <!-- ── Media column ── -->
+    <div class="iwtr__media">
+      {%- if section.settings.image != blank -%}
+        {{
+          section.settings.image
+          | image_url: width: 1200
+          | image_tag:
+            loading: 'lazy',
+            class: 'iwtr__image',
+            widths: '400, 600, 800, 1000, 1200',
+            sizes: '(max-width: 749px) 100vw, 50vw',
+            alt: section.settings.image.alt | escape
+        }}
+      {%- else -%}
+        <div class="iwtr__image-placeholder">
+          {{ 'lifestyle-1' | placeholder_svg_tag: 'iwtr__placeholder-svg' }}
+        </div>
+      {%- endif -%}
+    </div>
+
+  </div>
+</section>
+
+{% stylesheet %}
+  .iwtr {
+    background-color: var(--iwtr-bg);
+    color: var(--iwtr-text);
+    padding: var(--iwtr-pt) 0 var(--iwtr-pb);
+  }
+
+  /* ── Grid layout ── */
+  .iwtr__inner {
+    display: grid;
+    grid-template-columns: var(--iwtr-content-width) 1fr;
+    align-items: center;
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 0 5rem;
+    gap: 5rem;
+  }
+
+  /* Image on the left → swap column order */
+  .iwtr--img-left .iwtr__inner {
+    grid-template-columns: 1fr var(--iwtr-content-width);
+  }
+
+  .iwtr--img-left .iwtr__content { order: 2; }
+  .iwtr--img-left .iwtr__media   { order: 1; }
+
+  /* ── Content ── */
+  .iwtr__eyebrow {
+    font-family: 'poppins', sans-serif;
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--iwtr-label);
+    margin: 0 0 1.1rem;
+  }
+
+  .iwtr__heading {
+    font-family: 'ivyjournal', serif;
+    font-weight: 300;
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    margin: 0 0 1.75rem;
+  }
+
+  .iwtr__description {
+    font-family: 'poppins', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--iwtr-text);
+    margin-bottom: 0.25rem;
+  }
+
+  .iwtr__description p {
+    margin: 0 0 1rem;
+  }
+
+  .iwtr__description p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* ── Feature blocks ── */
+  .iwtr__features {
+    margin-top: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .iwtr__feature-title {
+    font-family: 'poppins', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    margin: 0 0 0.3rem;
+    color: var(--iwtr-text);
+  }
+
+  .iwtr__feature-text {
+    font-family: 'poppins', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 300;
+    line-height: 1.75;
+    margin: 0;
+    color: var(--iwtr-text);
+    opacity: 0.85;
+  }
+
+  .iwtr__divider {
+    border: none;
+    border-top: 1px solid currentColor;
+    opacity: 0.12;
+    margin: 0.25rem 0;
+  }
+
+  /* ── CTA button ── */
+  .iwtr__btn {
+    display: inline-block;
+    margin-top: 2rem;
+    font-family: 'poppins', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--iwtr-text);
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 2px;
+    transition: opacity 0.2s;
+  }
+
+  .iwtr__btn:hover { opacity: 0.5; }
+
+  /* ── Media ── */
+  .iwtr__media {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .iwtr__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .iwtr__image-placeholder {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    background: #ece8e2;
+    overflow: hidden;
+  }
+
+  .iwtr__placeholder-svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ── Responsive ── */
+  @media screen and (max-width: 989px) {
+    .iwtr__inner {
+      padding: 0 3rem;
+      gap: 3rem;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .iwtr__inner {
+      grid-template-columns: 1fr;
+      padding: 0 1.5rem;
+      gap: 2.5rem;
+    }
+
+    .iwtr--img-left .iwtr__content,
+    .iwtr--img-left .iwtr__media {
+      order: unset;
+    }
+
+    /* On mobile image always on top */
+    .iwtr__media { order: -1; }
+    .iwtr__content { order: 1; }
+
+    .iwtr__heading {
+      font-size: clamp(1.9rem, 7.5vw, 2.4rem);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.image_with_text_rich.name",
+  "tag": "section",
+  "class": "section-image-with-text-rich",
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "t:sections.image_with_text_rich.blocks.feature.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.image_with_text_rich.blocks.feature.settings.title.label",
+          "default": "Italian Tulle"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "t:sections.image_with_text_rich.blocks.feature.settings.text.label",
+          "default": "Sourced from Italy, OEKO-TEX® certified and chosen for its lightness, softness and beautiful drape."
+        }
+      ]
+    },
+    {
+      "type": "divider",
+      "name": "t:sections.image_with_text_rich.blocks.divider.name",
+      "settings": []
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.image_with_text_rich.settings.header_colors.content"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "t:sections.image_with_text_rich.settings.bg_color.label",
+      "default": "#f5f2ec"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:sections.image_with_text_rich.settings.text_color.label",
+      "default": "#2a2520"
+    },
+    {
+      "type": "color",
+      "id": "label_color",
+      "label": "t:sections.image_with_text_rich.settings.label_color.label",
+      "default": "#7a7068"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.image_with_text_rich.settings.header_layout.content"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "t:sections.image_with_text_rich.settings.image_position.label",
+      "options": [
+        { "value": "right", "label": "t:options.position.right" },
+        { "value": "left",  "label": "t:options.position.left"  }
+      ],
+      "default": "right"
+    },
+    {
+      "type": "select",
+      "id": "content_width",
+      "label": "t:sections.image_with_text_rich.settings.content_width.label",
+      "options": [
+        { "value": "1fr",   "label": "50%" },
+        { "value": "55fr",  "label": "55%" },
+        { "value": "6fr",   "label": "60%" }
+      ],
+      "default": "1fr"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.image_with_text_rich.settings.header_content.content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.image_with_text_rich.settings.eyebrow.label",
+      "default": "Behind the Pom Pom"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "t:sections.image_with_text_rich.settings.heading.label",
+      "default": "Made by hand, Refined by time"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "t:sections.image_with_text_rich.settings.heading_tag.label",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "t:sections.image_with_text_rich.settings.description.label",
+      "default": "<p>Every pom pom is shaped by hand, the fabric moving through skilled fingers until it finds its form. It is a skill built slowly, over time, through patience and a deep love of the craft.</p><p>Every piece that leaves our studio has been touched, turned and cared for by someone who takes real pride in what they make. This is what handmade really means.</p>"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.image_with_text_rich.settings.header_button.content"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sections.image_with_text_rich.settings.button_label.label"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "t:sections.image_with_text_rich.settings.button_url.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.image_with_text_rich.settings.header_image.content"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.image_with_text_rich.settings.image.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.image_with_text_rich.settings.header_spacing.content"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:sections.image_with_text_rich.settings.padding_top.label",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:sections.image_with_text_rich.settings.padding_bottom.label",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 80
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.image_with_text_rich.name",
+      "blocks": [
+        {
+          "type": "feature",
+          "settings": {
+            "title": "Italian Tulle",
+            "text": "Sourced from Italy, OEKO-TEX® certified and chosen for its lightness, softness and beautiful drape. Gentle against the skin and wonderfully lightweight."
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "title": "18k Gold-Plated Hoop",
+            "text": "Chosen for its comfort, durability and elegant proportion – the perfect foundation for every pom pom."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

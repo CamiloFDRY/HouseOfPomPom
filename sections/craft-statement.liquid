@@ -1,0 +1,371 @@
+{%- liquid
+  assign has_blocks = section.blocks.size | is_blank | default: false
+-%}
+
+<section
+  class="craft-stmt"
+  style="
+    --craft-bg: {{ section.settings.bg_color }};
+    --craft-text: {{ section.settings.text_color }};
+    --craft-label-color: {{ section.settings.label_color }};
+    --craft-pt: {{ section.settings.padding_top }}px;
+    --craft-pb: {{ section.settings.padding_bottom }}px;
+    --craft-pattern-opacity: {{ section.settings.pattern_opacity | divided_by: 100.0 }};
+  "
+>
+  <!-- Background pattern -->
+  <div class="craft-stmt__bg" aria-hidden="true">
+    {%- if section.settings.bg_image != blank -%}
+      {{
+        section.settings.bg_image
+        | image_url: width: 2200
+        | image_tag:
+          class: 'craft-stmt__bg-img',
+          loading: 'lazy',
+          widths: '800, 1200, 1600, 2200',
+          sizes: '100vw',
+          alt: ''
+      }}
+    {%- else -%}
+      <img
+        src="{{ 'craft-pattern.svg' | asset_url }}"
+        class="craft-stmt__bg-img"
+        alt=""
+        loading="lazy"
+        width="2000"
+        height="900"
+      >
+    {%- endif -%}
+  </div>
+
+  <div class="craft-stmt__inner">
+    <!-- Left: eyebrow + heading -->
+    <div class="craft-stmt__left">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="craft-stmt__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <{{ section.settings.heading_tag }} class="craft-stmt__heading">
+          {{- section.settings.heading -}}
+        </{{ section.settings.heading_tag }}>
+      {%- endif -%}
+    </div>
+
+    <!-- Right: promises label + list -->
+    <div class="craft-stmt__right">
+      {%- if section.settings.promises_label != blank or section.blocks.size > 0 -%}
+        <div class="craft-stmt__promises-wrap">
+          {%- if section.settings.promises_label != blank -%}
+            <p class="craft-stmt__promises-label">{{ section.settings.promises_label | escape }}</p>
+          {%- endif -%}
+
+          {%- if section.blocks.size > 0 -%}
+            <ul class="craft-stmt__promises">
+              {%- for block in section.blocks -%}
+                <li class="craft-stmt__promise" {{ block.shopify_attributes }}>
+                  <span class="craft-stmt__promise-dash" aria-hidden="true">&ndash;</span>
+                  {{ block.settings.text | escape }}
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .craft-stmt {
+    position: relative;
+    background-color: var(--craft-bg);
+    color: var(--craft-text);
+    overflow: hidden;
+    padding: var(--craft-pt) 0 var(--craft-pb);
+  }
+
+  /* ── Background pattern ── */
+  .craft-stmt__bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: var(--craft-pattern-opacity);
+  }
+
+  .craft-stmt__bg-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+
+  /* ── Inner grid ── */
+  .craft-stmt__inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr;
+    min-height: 360px;
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 0 5rem;
+    gap: 0 4rem;
+  }
+
+  /* ── Left col: aligned to start ── */
+  .craft-stmt__left {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding-top: 1rem;
+  }
+
+  .craft-stmt__eyebrow {
+    font-family: 'poppins', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--craft-label-color);
+    margin: 0 0 1.25rem;
+  }
+
+  .craft-stmt__heading {
+    font-family: 'ivyjournal', serif;
+    font-weight: 300;
+    font-size: clamp(2rem, 3.8vw, 3.25rem);
+    line-height: 1.18;
+    margin: 0;
+    letter-spacing: -0.015em;
+    max-width: 540px;
+  }
+
+  /* ── Right col: aligned to end ── */
+  .craft-stmt__right {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-bottom: 1.5rem;
+  }
+
+  .craft-stmt__promises-wrap {
+    max-width: 460px;
+  }
+
+  .craft-stmt__promises-label {
+    font-family: 'poppins', sans-serif;
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--craft-label-color);
+    margin: 0 0 1rem;
+  }
+
+  .craft-stmt__promises {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .craft-stmt__promise {
+    font-family: 'poppins', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 300;
+    line-height: 1.6;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    color: var(--craft-text);
+  }
+
+  .craft-stmt__promise-dash {
+    flex-shrink: 0;
+    opacity: 0.6;
+  }
+
+  /* ── Responsive ── */
+  @media screen and (max-width: 989px) {
+    .craft-stmt__inner {
+      padding: 0 3rem;
+      gap: 0 2.5rem;
+    }
+
+    .craft-stmt__heading {
+      font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .craft-stmt {
+      padding-top: max(var(--craft-pt), 3rem);
+      padding-bottom: max(var(--craft-pb), 3rem);
+    }
+
+    .craft-stmt__inner {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto;
+      min-height: unset;
+      padding: 0 1.5rem;
+      gap: 3rem 0;
+    }
+
+    .craft-stmt__left {
+      padding-top: 0;
+    }
+
+    .craft-stmt__right {
+      justify-content: flex-start;
+      padding-bottom: 0;
+    }
+
+    .craft-stmt__promises-wrap {
+      max-width: 100%;
+    }
+
+    .craft-stmt__heading {
+      font-size: clamp(1.9rem, 7vw, 2.4rem);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.craft_statement.name",
+  "tag": "section",
+  "class": "section-craft-statement",
+  "blocks": [
+    {
+      "type": "promise",
+      "name": "t:sections.craft_statement.blocks.promise.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "t:sections.craft_statement.blocks.promise.settings.text.label",
+          "default": "High-quality, ethically sourced materials and packaging"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.craft_statement.settings.header_colors.content"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "t:sections.craft_statement.settings.bg_color.label",
+      "default": "#f5f2ec"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:sections.craft_statement.settings.text_color.label",
+      "default": "#2a2520"
+    },
+    {
+      "type": "color",
+      "id": "label_color",
+      "label": "t:sections.craft_statement.settings.label_color.label",
+      "default": "#7a7068"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.craft_statement.settings.header_pattern.content"
+    },
+    {
+      "type": "image_picker",
+      "id": "bg_image",
+      "label": "t:sections.craft_statement.settings.bg_image.label",
+      "info": "t:sections.craft_statement.settings.bg_image.info"
+    },
+    {
+      "type": "range",
+      "id": "pattern_opacity",
+      "label": "t:sections.craft_statement.settings.pattern_opacity.label",
+      "min": 5,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "t:sections.craft_statement.settings.header_content.content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.craft_statement.settings.eyebrow.label",
+      "default": "Since 2025"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "t:sections.craft_statement.settings.heading.label",
+      "default": "Jewellery shaped by craft, worn with confidence."
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "t:sections.craft_statement.settings.heading_tag.label",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "text",
+      "id": "promises_label",
+      "label": "t:sections.craft_statement.settings.promises_label.label",
+      "default": "Our promises"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.craft_statement.settings.header_spacing.content"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:sections.craft_statement.settings.padding_top.label",
+      "min": 40,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:sections.craft_statement.settings.padding_bottom.label",
+      "min": 40,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 88
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.craft_statement.name",
+      "blocks": [
+        { "type": "promise", "settings": { "text": "High-quality, ethically sourced materials and packaging" } },
+        { "type": "promise", "settings": { "text": "Handcrafted in the UK by independent artists" } },
+        { "type": "promise", "settings": { "text": "The finest Italian tulle paired with 18k gold – made to last" } },
+        { "type": "promise", "settings": { "text": "Small-batch production for exclusivity and integrity" } },
+        { "type": "promise", "settings": { "text": "Designed for creative, confident women" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

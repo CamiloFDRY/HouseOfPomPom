@@ -1,0 +1,532 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css">
+
+<section
+  class="bestsellers"
+  style="
+    --bestsellers-bg: {{ section.settings.bg_color }};
+    --bestsellers-text: {{ section.settings.text_color }};
+    --bestsellers-accent: {{ section.settings.accent_color }};
+  "
+>
+  {%- if section.settings.subheading != blank or section.settings.heading != blank -%}
+    <div class="bestsellers__header">
+      {%- if section.settings.subheading != blank -%}
+        <p class="bestsellers__subheading">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="bestsellers__heading">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+
+  <div class="bestsellers__slider-outer">
+    <div
+      class="bestsellers__slider"
+      id="bestsellers-{{ section.id }}"
+      data-slides-desktop="{{ section.settings.slides_desktop }}"
+      data-slides-tablet="{{ section.settings.slides_tablet }}"
+      data-slides-mobile="{{ section.settings.slides_mobile }}"
+      data-autoplay="{{ section.settings.autoplay }}"
+      data-autoplay-speed="{{ section.settings.autoplay_speed | times: 1000 }}"
+      data-gap="{{ section.settings.gap }}"
+    >
+      {%- for product in section.settings.products -%}
+        <div class="bestsellers__slide">
+          <a href="{{ product.url }}" class="bestsellers__card">
+            <div class="bestsellers__image-wrap">
+              {%- if product.featured_image -%}
+                {{
+                  product.featured_image
+                  | image_url: width: 700
+                  | image_tag:
+                    loading: 'lazy',
+                    class: 'bestsellers__image',
+                    widths: '300, 450, 600, 700',
+                    sizes: '(max-width: 749px) 85vw, (max-width: 989px) 45vw, 33vw',
+                    alt: product.featured_image.alt | escape
+                }}
+              {%- else -%}
+                {{ 'product-1' | placeholder_svg_tag: 'bestsellers__image bestsellers__image--placeholder' }}
+              {%- endif -%}
+            </div>
+
+            <div class="bestsellers__info">
+              <p class="bestsellers__product-title">{{ product.title | escape }}</p>
+              <p class="bestsellers__product-price">
+                {%- if product.compare_at_price > product.price -%}
+                  <s class="bestsellers__price--compare">{{ product.compare_at_price | money }}</s>&nbsp;
+                {%- endif -%}
+                <span>{{ product.price | money }}</span>
+              </p>
+            </div>
+          </a>
+        </div>
+      {%- else -%}
+        {%- for i in (1..section.settings.slides_desktop) -%}
+          <div class="bestsellers__slide">
+            <a href="#" class="bestsellers__card">
+              <div class="bestsellers__image-wrap">
+                {{ 'product-' | append: i | placeholder_svg_tag: 'bestsellers__image bestsellers__image--placeholder' }}
+              </div>
+              <div class="bestsellers__info">
+                <p class="bestsellers__product-title">{{ 'sections.bestsellers_slider.placeholder_title' | t }}</p>
+                <p class="bestsellers__product-price">£00.00</p>
+              </div>
+            </a>
+          </div>
+        {%- endfor -%}
+      {%- endfor -%}
+    </div>
+  </div>
+
+  {%- if section.settings.button_label != blank -%}
+    <div class="bestsellers__footer">
+      <a href="{{ section.settings.button_url }}" class="bestsellers__cta">
+        {{ section.settings.button_label | escape }}
+      </a>
+    </div>
+  {%- endif -%}
+</section>
+
+<script>
+(function () {
+  var el = document.getElementById('bestsellers-{{ section.id }}');
+  if (!el) return;
+
+  var slidesDesktop  = parseInt(el.dataset.slidesDesktop)  || 3;
+  var slidesTablet   = parseInt(el.dataset.slidesTablet)   || 2;
+  var slidesMobile   = parseInt(el.dataset.slidesMobile)   || 1;
+  var autoplay       = el.dataset.autoplay === 'true';
+  var autoplaySpeed  = parseInt(el.dataset.autoplaySpeed)  || 4000;
+  var gap            = parseInt(el.dataset.gap)            || 24;
+
+  var prevArrow =
+    '<button type="button" class="bestsellers__arrow bestsellers__arrow--prev" aria-label="Previous slide">' +
+    '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<path d="M14 5L8 11L14 17" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</svg></button>';
+
+  var nextArrow =
+    '<button type="button" class="bestsellers__arrow bestsellers__arrow--next" aria-label="Next slide">' +
+    '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<path d="M8 5L14 11L8 17" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</svg></button>';
+
+  function initSlick() {
+    jQuery(el).slick({
+      slidesToShow   : slidesDesktop,
+      slidesToScroll : 1,
+      dots           : true,
+      arrows         : true,
+      infinite       : true,
+      autoplay       : autoplay,
+      autoplaySpeed  : autoplaySpeed,
+      prevArrow      : prevArrow,
+      nextArrow      : nextArrow,
+      responsive: [
+        {
+          breakpoint: 990,
+          settings: { slidesToShow: slidesTablet, arrows: true }
+        },
+        {
+          breakpoint: 750,
+          settings: { slidesToShow: slidesMobile, arrows: false }
+        }
+      ]
+    });
+  }
+
+  function loadScript(src, cb) {
+    if (document.querySelector('script[src="' + src + '"]')) {
+      if (typeof jQuery !== 'undefined' && typeof jQuery.fn.slick !== 'undefined') { cb(); return; }
+      var existing = document.querySelector('script[src="' + src + '"]');
+      existing.addEventListener('load', cb);
+      return;
+    }
+    var s = document.createElement('script');
+    s.src = src;
+    s.onload = cb;
+    document.head.appendChild(s);
+  }
+
+  function loadSlick() {
+    if (typeof jQuery.fn.slick !== 'undefined') { initSlick(); return; }
+    loadScript(
+      'https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js',
+      initSlick
+    );
+  }
+
+  function bootstrap() {
+    if (typeof jQuery === 'undefined') {
+      loadScript('https://code.jquery.com/jquery-3.7.1.min.js', loadSlick);
+    } else {
+      loadSlick();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootstrap);
+  } else {
+    bootstrap();
+  }
+})();
+</script>
+
+{% stylesheet %}
+  .bestsellers {
+    background-color: var(--bestsellers-bg);
+    color: var(--bestsellers-text);
+    padding: 5rem 0 4rem;
+  }
+
+  /* ── Header ── */
+  .bestsellers__header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    padding: 0 1.5rem;
+  }
+
+  .bestsellers__subheading {
+    font-family: 'poppins', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin: 0 0 0.75rem;
+    opacity: 0.65;
+  }
+
+  .bestsellers__heading {
+    font-family: 'ivyjournal', serif;
+    font-weight: 300;
+    font-size: clamp(1.9rem, 3.5vw, 2.75rem);
+    line-height: 1.15;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+
+  /* ── Slider outer wrapper ── */
+  .bestsellers__slider-outer {
+    position: relative;
+    padding: 0 4rem;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+
+  /* ── Cards ── */
+  .bestsellers__slide {
+    padding: 0 12px;
+  }
+
+  .bestsellers__card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .bestsellers__image-wrap {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: #f0ede9;
+  }
+
+  .bestsellers__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s ease;
+  }
+
+  .bestsellers__card:hover .bestsellers__image {
+    transform: scale(1.03);
+  }
+
+  .bestsellers__image--placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .bestsellers__info {
+    padding: 1rem 0 0.25rem;
+    text-align: center;
+  }
+
+  .bestsellers__product-title {
+    font-family: 'poppins', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 400;
+    margin: 0 0 0.3rem;
+    color: var(--bestsellers-text);
+  }
+
+  .bestsellers__product-price {
+    font-family: 'poppins', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 300;
+    margin: 0;
+    opacity: 0.7;
+  }
+
+  .bestsellers__price--compare {
+    opacity: 0.5;
+    text-decoration: line-through;
+    margin-right: 4px;
+  }
+
+  /* ── Arrows ── */
+  .bestsellers__arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(calc(-50% - 2rem));
+    z-index: 2;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.5rem;
+    color: var(--bestsellers-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s;
+  }
+
+  .bestsellers__arrow:hover {
+    opacity: 0.5;
+  }
+
+  .bestsellers__arrow--prev { left: 0.5rem; }
+  .bestsellers__arrow--next { right: 0.5rem; }
+
+  /* ── Slick dots → styled as bars ── */
+  .bestsellers__slider .slick-dots {
+    position: relative;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    list-style: none;
+    margin: 1.75rem 0 0;
+    padding: 0;
+    bottom: auto;
+  }
+
+  .bestsellers__slider .slick-dots li {
+    display: block;
+    width: 48px;
+    height: 2px;
+    margin: 0;
+  }
+
+  .bestsellers__slider .slick-dots li button {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    font-size: 0;
+    background: #ccc;
+    border: none;
+    cursor: pointer;
+    transition: background 0.25s;
+  }
+
+  .bestsellers__slider .slick-dots li button::before {
+    display: none;
+  }
+
+  .bestsellers__slider .slick-dots li.slick-active button {
+    background: var(--bestsellers-accent);
+  }
+
+  /* ── Footer CTA ── */
+  .bestsellers__footer {
+    text-align: center;
+    margin-top: 2.5rem;
+    padding: 0 1.5rem;
+  }
+
+  .bestsellers__cta {
+    font-family: 'poppins', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--bestsellers-text);
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 2px;
+    display: inline-block;
+    transition: opacity 0.2s;
+  }
+
+  .bestsellers__cta:hover {
+    opacity: 0.55;
+  }
+
+  /* ── Responsive ── */
+  @media screen and (max-width: 989px) {
+    .bestsellers__slider-outer {
+      padding: 0 3rem;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .bestsellers {
+      padding: 3.5rem 0 3rem;
+    }
+
+    .bestsellers__slider-outer {
+      padding: 0 1.25rem;
+    }
+
+    .bestsellers__slide {
+      padding: 0 8px;
+    }
+
+    .bestsellers__arrow {
+      display: none !important;
+    }
+
+    .bestsellers__slider .slick-dots li {
+      width: 32px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.bestsellers_slider.name",
+  "tag": "section",
+  "class": "section-bestsellers-slider",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.bestsellers_slider.settings.header_colors.content"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "t:sections.bestsellers_slider.settings.bg_color.label",
+      "default": "#f8f7f5"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:sections.bestsellers_slider.settings.text_color.label",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "t:sections.bestsellers_slider.settings.accent_color.label",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.bestsellers_slider.settings.header_content.content"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "t:sections.bestsellers_slider.settings.subheading.label",
+      "default": "Bestsellers"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.bestsellers_slider.settings.heading.label",
+      "default": "Most Loved Pom Poms"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.bestsellers_slider.settings.header_products.content"
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "t:sections.bestsellers_slider.settings.products.label",
+      "limit": 24
+    },
+    {
+      "type": "header",
+      "content": "t:sections.bestsellers_slider.settings.header_slider.content"
+    },
+    {
+      "type": "range",
+      "id": "slides_desktop",
+      "label": "t:sections.bestsellers_slider.settings.slides_desktop.label",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "slides_tablet",
+      "label": "t:sections.bestsellers_slider.settings.slides_tablet.label",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "slides_mobile",
+      "label": "t:sections.bestsellers_slider.settings.slides_mobile.label",
+      "min": 1,
+      "max": 2,
+      "step": 1,
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "t:sections.bestsellers_slider.settings.gap.label",
+      "min": 0,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "t:sections.bestsellers_slider.settings.autoplay.label",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "t:sections.bestsellers_slider.settings.autoplay_speed.label",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "t:sections.bestsellers_slider.settings.header_button.content"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sections.bestsellers_slider.settings.button_label.label",
+      "default": "Shop all"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "t:sections.bestsellers_slider.settings.button_url.label"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.bestsellers_slider.name"
+    }
+  ]
+}
+{% endschema %}

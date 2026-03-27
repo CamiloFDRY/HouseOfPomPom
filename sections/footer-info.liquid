@@ -1,0 +1,524 @@
+<section
+  class="finfo"
+  style="
+    --finfo-text: {{ section.settings.text_color }};
+    --finfo-text-muted: {{ section.settings.text_color | color_modify: 'alpha', 0.65 }};
+    --finfo-border: {{ section.settings.text_color | color_modify: 'alpha', 0.18 }};
+    --finfo-pt: {{ section.settings.padding_top }}px;
+    --finfo-pb: {{ section.settings.padding_bottom }}px;
+    --finfo-pattern-opacity: {{ section.settings.pattern_opacity | divided_by: 100.0 }};
+    background: linear-gradient(96deg, {{ section.settings.gradient_start }} -24.13%, {{ section.settings.gradient_end }} 127.01%);
+  "
+>
+  <!-- Background pattern -->
+  <div class="finfo__bg" aria-hidden="true">
+    {%- if section.settings.bg_image != blank -%}
+      {{
+        section.settings.bg_image
+        | image_url: width: 2200
+        | image_tag:
+          class: 'finfo__bg-img',
+          loading: 'lazy',
+          widths: '800, 1400, 2200',
+          sizes: '100vw',
+          alt: ''
+      }}
+    {%- else -%}
+      <img
+        src="{{ 'footer-pattern.svg' | asset_url }}"
+        class="finfo__bg-img"
+        alt=""
+        loading="lazy"
+        width="2000"
+        height="625"
+      >
+    {%- endif -%}
+  </div>
+
+  <div class="finfo__inner">
+
+    <!-- ── Info columns (blocks) ── -->
+    {%- if section.blocks.size > 0 -%}
+      <div class="finfo__columns finfo__columns--{{ section.blocks.size }}">
+        {%- for block in section.blocks -%}
+          <div class="finfo__col" {{ block.shopify_attributes }}>
+            {%- if block.settings.title != blank -%}
+              <p class="finfo__col-title">{{ block.settings.title | escape }}</p>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              {%- if block.settings.link_url != blank -%}
+                <a href="{{ block.settings.link_url }}" class="finfo__col-text finfo__col-link">
+                  {{ block.settings.text | escape }}
+                </a>
+              {%- else -%}
+                <p class="finfo__col-text">{{ block.settings.text | escape }}</p>
+              {%- endif -%}
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <!-- ── Divider ── -->
+    {%- if section.blocks.size > 0 and section.settings.show_divider -%}
+      <hr class="finfo__divider">
+    {%- endif -%}
+
+    <!-- ── Newsletter form ── -->
+    <div class="finfo__newsletter">
+      {%- if section.settings.newsletter_heading != blank -%}
+        <{{ section.settings.heading_tag }} class="finfo__heading">
+          {{- section.settings.newsletter_heading | escape -}}
+        </{{ section.settings.heading_tag }}>
+      {%- endif -%}
+
+      {%- if section.settings.newsletter_subheading != blank -%}
+        <p class="finfo__subheading">{{ section.settings.newsletter_subheading | escape }}</p>
+      {%- endif -%}
+
+      {%- form 'customer', id: 'FooterNewsletterForm-{{ section.id }}', class: 'finfo__form' -%}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+
+        <div class="finfo__form-row">
+          <div class="finfo__input-wrap">
+            <input
+              id="NewsletterEmail-{{ section.id }}"
+              type="email"
+              name="contact[email]"
+              class="finfo__input"
+              value="{{ form.email }}"
+              autocorrect="off"
+              autocapitalize="off"
+              autocomplete="email"
+              placeholder="{{ section.settings.email_placeholder | escape }}"
+              aria-label="{{ section.settings.email_placeholder | escape }}"
+              required
+            >
+          </div>
+          <button type="submit" class="finfo__btn">
+            {{ section.settings.button_label | escape }}
+          </button>
+        </div>
+
+        {%- if form.posted_successfully? -%}
+          <p class="finfo__success">{{ 'sections.footer_info.form.success' | t }}</p>
+        {%- elsif form.errors -%}
+          <p class="finfo__error">{{ form.errors.translated_fields['email'] }} {{ form.errors.messages['email'] }}</p>
+        {%- endif -%}
+      {%- endform -%}
+    </div>
+
+  </div>
+</section>
+
+{% stylesheet %}
+  .finfo {
+    position: relative;
+    overflow: hidden;
+    color: var(--finfo-text);
+    padding: var(--finfo-pt) 0 var(--finfo-pb);
+  }
+
+  /* ── Background ── */
+  .finfo__bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: var(--finfo-pattern-opacity);
+  }
+
+  .finfo__bg-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+
+  /* ── Inner layout ── */
+  .finfo__inner {
+    position: relative;
+    z-index: 1;
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 0 5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2.5rem;
+  }
+
+  /* ── Info columns ── */
+  .finfo__columns {
+    display: grid;
+    width: 100%;
+    gap: 2rem;
+  }
+
+  .finfo__columns--1 { grid-template-columns: 1fr; }
+  .finfo__columns--2 { grid-template-columns: repeat(2, 1fr); }
+  .finfo__columns--3 { grid-template-columns: repeat(3, 1fr); }
+  .finfo__columns--4 { grid-template-columns: repeat(4, 1fr); }
+
+  .finfo__col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .finfo__col-title {
+    font-family: 'poppins', sans-serif;
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--finfo-text);
+    margin: 0;
+  }
+
+  .finfo__col-text {
+    font-family: 'poppins', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 300;
+    line-height: 1.6;
+    color: var(--finfo-text-muted);
+    margin: 0;
+  }
+
+  .finfo__col-link {
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+
+  .finfo__col-link:hover { opacity: 0.7; }
+
+  /* ── Divider ── */
+  .finfo__divider {
+    width: 100%;
+    border: none;
+    border-top: 1px solid var(--finfo-border);
+    margin: 0;
+  }
+
+  /* ── Newsletter area ── */
+  .finfo__newsletter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    text-align: center;
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .finfo__heading {
+    font-family: 'ivyjournal', serif;
+    font-weight: 300;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--finfo-text);
+  }
+
+  .finfo__subheading {
+    font-family: 'poppins', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 300;
+    margin: 0;
+    color: var(--finfo-text-muted);
+  }
+
+  /* ── Form ── */
+  .finfo__form {
+    width: 100%;
+    margin-top: 0.75rem;
+  }
+
+  .finfo__form-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 0;
+  }
+
+  .finfo__input-wrap {
+    flex: 1;
+  }
+
+  .finfo__input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--finfo-text-muted);
+    color: var(--finfo-text);
+    font-family: 'poppins', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 300;
+    padding: 0.6rem 0.75rem 0.6rem 0;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .finfo__input::placeholder {
+    color: var(--finfo-text-muted);
+    opacity: 1;
+  }
+
+  .finfo__input:focus {
+    border-bottom-color: var(--finfo-text);
+  }
+
+  /* autofill fix */
+  .finfo__input:-webkit-autofill,
+  .finfo__input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px transparent inset;
+    -webkit-text-fill-color: var(--finfo-text);
+    transition: background-color 9999s ease;
+  }
+
+  .finfo__btn {
+    flex-shrink: 0;
+    font-family: 'poppins', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    background: var(--finfo-text);
+    color: var(--finfo-btn-text, #f5f2ec);
+    border: none;
+    padding: 0.7rem 1.5rem;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+
+  .finfo__btn:hover { opacity: 0.85; }
+
+  .finfo__success {
+    font-family: 'poppins', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 300;
+    margin: 0.75rem 0 0;
+    color: var(--finfo-text-muted);
+    text-align: left;
+  }
+
+  .finfo__error {
+    font-family: 'poppins', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 300;
+    margin: 0.75rem 0 0;
+    color: #e88;
+    text-align: left;
+  }
+
+  /* ── Responsive ── */
+  @media screen and (max-width: 989px) {
+    .finfo__inner { padding: 0 3rem; }
+
+    .finfo__columns--4 { grid-template-columns: repeat(2, 1fr); }
+    .finfo__columns--3 { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  @media screen and (max-width: 749px) {
+    .finfo__inner { padding: 0 1.5rem; }
+
+    .finfo__columns--2,
+    .finfo__columns--3,
+    .finfo__columns--4 {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    .finfo__form-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.75rem;
+    }
+
+    .finfo__btn {
+      width: 100%;
+      padding: 0.85rem;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.footer_info.name",
+  "tag": "section",
+  "class": "section-footer-info",
+  "max_blocks": 6,
+  "blocks": [
+    {
+      "type": "info_column",
+      "name": "t:sections.footer_info.blocks.info_column.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.footer_info.blocks.info_column.settings.title.label",
+          "default": "Free shipping"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "t:sections.footer_info.blocks.info_column.settings.text.label",
+          "default": "Lorem ipsum dolor sit amet consectetur"
+        },
+        {
+          "type": "url",
+          "id": "link_url",
+          "label": "t:sections.footer_info.blocks.info_column.settings.link_url.label"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.footer_info.settings.header_colors.content"
+    },
+    {
+      "type": "color",
+      "id": "gradient_start",
+      "label": "t:sections.footer_info.settings.gradient_start.label",
+      "default": "#685A4F"
+    },
+    {
+      "type": "color",
+      "id": "gradient_end",
+      "label": "t:sections.footer_info.settings.gradient_end.label",
+      "default": "#54463B"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:sections.footer_info.settings.text_color.label",
+      "default": "#f5f0ea"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.footer_info.settings.header_pattern.content"
+    },
+    {
+      "type": "image_picker",
+      "id": "bg_image",
+      "label": "t:sections.footer_info.settings.bg_image.label",
+      "info": "t:sections.footer_info.settings.bg_image.info"
+    },
+    {
+      "type": "range",
+      "id": "pattern_opacity",
+      "label": "t:sections.footer_info.settings.pattern_opacity.label",
+      "min": 5,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "default": 25
+    },
+    {
+      "type": "header",
+      "content": "t:sections.footer_info.settings.header_columns.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_divider",
+      "label": "t:sections.footer_info.settings.show_divider.label",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.footer_info.settings.header_newsletter.content"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_heading",
+      "label": "t:sections.footer_info.settings.newsletter_heading.label",
+      "default": "Enter the House of Pom Pom"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "t:sections.footer_info.settings.heading_tag.label",
+      "options": [
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "p",  "label": "Paragraph" }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_subheading",
+      "label": "t:sections.footer_info.settings.newsletter_subheading.label",
+      "default": "Sign up to our newsletter"
+    },
+    {
+      "type": "text",
+      "id": "email_placeholder",
+      "label": "t:sections.footer_info.settings.email_placeholder.label",
+      "default": "Your email address"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sections.footer_info.settings.button_label.label",
+      "default": "Subscribe"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.footer_info.settings.header_spacing.content"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:sections.footer_info.settings.padding_top.label",
+      "min": 24,
+      "max": 120,
+      "step": 8,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:sections.footer_info.settings.padding_bottom.label",
+      "min": 24,
+      "max": 120,
+      "step": 8,
+      "unit": "px",
+      "default": 56
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.footer_info.name",
+      "blocks": [
+        {
+          "type": "info_column",
+          "settings": {
+            "title": "Free shipping",
+            "text": "Lorem ipsum dolor sit amet consectetur"
+          }
+        },
+        {
+          "type": "info_column",
+          "settings": {
+            "title": "Lorem ipsum dolor",
+            "text": "Lorem ipsum dolor sit amet consectetur"
+          }
+        },
+        {
+          "type": "info_column",
+          "settings": {
+            "title": "Speak with us",
+            "text": "INFO@HOUSEOFPOMPOM.COM",
+            "link_url": "mailto:info@houseofpompom.com"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
