@@ -1,0 +1,312 @@
+{%- liquid
+  assign section_class = 'about-heat'
+  if section.settings.layout == 'image_right'
+    assign section_class = section_class | append: ' about-heat--reverse'
+  endif
+  if section.settings.color_scheme == 'dark'
+    assign section_class = section_class | append: ' about-heat--dark'
+  endif
+-%}
+
+<div class="{{ section_class }}" id="AboutHeat-{{ section.id }}">
+  <div class="about-heat__media">
+    {%- if section.settings.image != blank -%}
+      {%- assign image_alt = section.settings.image.alt | escape -%}
+      {{
+        section.settings.image
+        | image_url: width: 1400
+        | image_tag:
+          loading: 'lazy',
+          widths: '550, 750, 900, 1100, 1400',
+          sizes: '(max-width: 749px) 100vw, 50vw',
+          alt: image_alt,
+          class: 'about-heat__image'
+      }}
+    {%- else -%}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'about-heat__image about-heat__image--placeholder' }}
+    {%- endif -%}
+  </div>
+
+  <div class="about-heat__content">
+    {%- if section.settings.subheading != blank -%}
+      <p class="about-heat__subheading">{{ section.settings.subheading | escape }}</p>
+    {%- endif -%}
+
+    {%- if section.settings.heading != blank -%}
+      <h2 class="about-heat__heading">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+
+    {%- if section.settings.description != blank -%}
+      <div class="about-heat__description rte">
+        {{ section.settings.description }}
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.button_label != blank -%}
+      <a
+        class="about-heat__button"
+        href="{{ section.settings.button_link | default: '#' }}"
+      >
+        {{- section.settings.button_label | escape -}}
+      </a>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .about-heat {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 70vh;
+    background: #fafaf8;
+    color: #111;
+  }
+
+  .about-heat--dark {
+    background: #111;
+    color: #f0ede8;
+  }
+
+  .about-heat--reverse {
+    direction: rtl;
+  }
+
+  .about-heat--reverse > * {
+    direction: ltr;
+  }
+
+  /* Media */
+  .about-heat__media {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .about-heat__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+
+  .about-heat__image--placeholder {
+    background: #e8e5e0;
+  }
+
+  /* Content */
+  .about-heat__content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 7rem 8rem;
+    gap: 2.4rem;
+  }
+
+  .about-heat__subheading {
+    font-size: 1.1rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin: 0;
+    opacity: 0.55;
+  }
+
+  .about-heat__heading {
+    font-size: clamp(2.8rem, 4vw, 5rem);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  .about-heat--dark .about-heat__heading {
+    color: #f0ede8;
+  }
+
+  .about-heat__description {
+    font-size: 1.5rem;
+    line-height: 1.75;
+    max-width: 52ch;
+    opacity: 0.75;
+    margin: 0;
+  }
+
+  .about-heat__description p {
+    margin: 0 0 1em;
+  }
+
+  .about-heat__description p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Button */
+  .about-heat__button {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 1.2rem 3rem;
+    font-size: 1.2rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid currentColor;
+    color: inherit;
+    margin-top: 0.8rem;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+
+  .about-heat__button:hover {
+    background: currentColor;
+  }
+
+  .about-heat--dark .about-heat__button:hover {
+    color: #111;
+  }
+
+  .about-heat:not(.about-heat--dark) .about-heat__button:hover {
+    color: #fafaf8;
+  }
+
+  /* Tablet */
+  @media (max-width: 989px) {
+    .about-heat__content {
+      padding: 5rem 4rem;
+      gap: 2rem;
+    }
+
+    .about-heat__heading {
+      font-size: clamp(2.4rem, 3.5vw, 3.6rem);
+    }
+  }
+
+  /* Mobile */
+  @media (max-width: 749px) {
+    .about-heat {
+      grid-template-columns: 1fr;
+      min-height: unset;
+      direction: ltr;
+    }
+
+    .about-heat--reverse > * {
+      direction: ltr;
+    }
+
+    .about-heat__media {
+      aspect-ratio: 4 / 3;
+    }
+
+    .about-heat__content {
+      padding: 4rem 2rem;
+      gap: 1.8rem;
+    }
+
+    .about-heat__button {
+      align-self: stretch;
+      text-align: center;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.about_heat_home.name",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.about_heat_home.settings.header_image.content"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.about_heat_home.settings.image.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.about_heat_home.settings.header_content.content"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "t:sections.about_heat_home.settings.subheading.label",
+      "default": "t:sections.about_heat_home.settings.subheading.default"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.about_heat_home.settings.heading.label",
+      "default": "t:sections.about_heat_home.settings.heading.default"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "t:sections.about_heat_home.settings.description.label",
+      "default": "t:sections.about_heat_home.settings.description.default"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.about_heat_home.settings.header_button.content"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sections.about_heat_home.settings.button_label.label",
+      "default": "t:sections.about_heat_home.settings.button_label.default"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:sections.about_heat_home.settings.button_link.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.about_heat_home.settings.header_layout.content"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sections.about_heat_home.settings.layout.label",
+      "options": [
+        {
+          "value": "image_left",
+          "label": "t:sections.about_heat_home.settings.layout.options.image_left"
+        },
+        {
+          "value": "image_right",
+          "label": "t:sections.about_heat_home.settings.layout.options.image_right"
+        }
+      ],
+      "default": "image_left"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "t:sections.about_heat_home.settings.color_scheme.label",
+      "options": [
+        {
+          "value": "light",
+          "label": "t:sections.about_heat_home.settings.color_scheme.options.light"
+        },
+        {
+          "value": "dark",
+          "label": "t:sections.about_heat_home.settings.color_scheme.options.dark"
+        }
+      ],
+      "default": "light"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.about_heat_home.presets.name",
+      "settings": {
+        "layout": "image_left",
+        "color_scheme": "light"
+      }
+    }
+  ]
+}
+{% endschema %}

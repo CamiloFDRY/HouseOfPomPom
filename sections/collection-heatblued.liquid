@@ -1,0 +1,392 @@
+{{ 'component-facets.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'facets.js' | asset_url }}" defer="defer"></script>
+
+{%- paginate collection.products by section.settings.products_per_page -%}
+
+<div class="coll-hb" id="CollectionHeatblued-{{ section.id }}">
+
+  {%- comment -%} ── Header ── {%- endcomment -%}
+  <div class="coll-hb__header page-width">
+    <h1 class="coll-hb__title">
+      {%- if collection.title != blank -%}
+        {{- collection.title | escape -}}
+      {%- else -%}
+        {{- 'onboarding.collection_title' | t -}}
+      {%- endif -%}
+    </h1>
+    {%- if section.settings.show_description and collection.description != blank -%}
+      <div class="coll-hb__description rte">{{ collection.description }}</div>
+    {%- endif -%}
+  </div>
+
+  {%- comment -%} ── Filter / Sort toolbar ── {%- endcomment -%}
+  <div class="coll-hb__toolbar page-width">
+    <aside
+      class="coll-hb__facets-wrapper"
+      id="main-collection-filters"
+      data-id="{{ section.id }}"
+    >
+      {% render 'facets',
+        results: collection,
+        enable_filtering: section.settings.enable_filtering,
+        enable_sorting: section.settings.enable_sorting,
+        filter_type: 'drawer',
+        paginate: paginate
+      %}
+    </aside>
+  </div>
+
+  {%- comment -%} ── Product grid ── {%- endcomment -%}
+  <div
+    class="coll-hb__grid-container"
+    id="ProductGridContainer"
+  >
+    {%- if collection.products.size == 0 -%}
+      <div class="coll-hb__empty page-width">
+        <p>{{ 'sections.collection_template.empty' | t }}</p>
+        <a href="{{ collection.url }}" class="coll-hb__clear-link">
+          {{ 'sections.collection_template.use_fewer_filters_html' | t: link: collection.url, class: '' }}
+        </a>
+      </div>
+    {%- else -%}
+      <div
+        class="coll-hb__grid page-width"
+        id="product-grid"
+        data-id="{{ section.id }}"
+        style="--cols-desktop: {{ section.settings.columns_desktop }}; --cols-mobile: {{ section.settings.columns_mobile }};"
+      >
+        <div class="loading-overlay gradient"></div>
+
+        {%- for product in collection.products -%}
+          {%- assign lazy = false -%}
+          {%- if forloop.index > 3 -%}{%- assign lazy = true -%}{%- endif -%}
+
+          <a
+            class="coll-hb__card"
+            href="{{ product.url }}"
+            aria-label="{{ product.title | escape }}"
+          >
+            <div class="coll-hb__card-image">
+              {%- if product.featured_image != blank -%}
+                {%- assign card_alt = product.featured_image.alt | escape -%}
+                {{
+                  product.featured_image
+                  | image_url: width: 800
+                  | image_tag:
+                    loading: lazy | default: 'eager',
+                    widths: '400, 600, 800',
+                    sizes: '(max-width: 749px) calc(50vw - 2.4rem), calc(33.33vw - 3.2rem)',
+                    alt: card_alt
+                }}
+              {%- else -%}
+                {{ 'product-1' | placeholder_svg_tag: 'coll-hb__placeholder' }}
+              {%- endif -%}
+            </div>
+
+            <div class="coll-hb__card-info">
+              <p class="coll-hb__card-title">{{ product.title | escape }}</p>
+
+              {%- if section.settings.show_description and product.description != blank -%}
+                <p class="coll-hb__card-desc">
+                  {{- product.description | strip_html | truncate: 90 -}}
+                </p>
+              {%- endif -%}
+
+              <span class="coll-hb__card-price">
+                {%- if product.price_varies -%}
+                  {{ 'products.product.price.from_price_html' | t: price: product.price_min | money }}
+                {%- else -%}
+                  {{ product.price | money }}
+                {%- endif -%}
+              </span>
+            </div>
+          </a>
+        {%- endfor -%}
+      </div>
+
+      {%- if paginate.pages > 1 -%}
+        <div class="page-width">
+          {% render 'pagination', paginate: paginate, anchor: '' %}
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+
+</div>
+
+{%- endpaginate -%}
+
+{% stylesheet %}
+  /* ── Layout ── */
+  .coll-hb {
+    background: #fff;
+    color: #111;
+  }
+
+  .coll-hb .page-width {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding-left: 4rem;
+    padding-right: 4rem;
+  }
+
+  @media (max-width: 749px) {
+    .coll-hb .page-width {
+      padding-left: 1.6rem;
+      padding-right: 1.6rem;
+    }
+  }
+
+  /* ── Header ── */
+  .coll-hb__header {
+    padding-top: 5rem;
+    padding-bottom: 3.2rem;
+  }
+
+  .coll-hb__title {
+    font-size: clamp(2.8rem, 4vw, 4.8rem);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin: 0 0 1.6rem;
+    max-width: 560px;
+  }
+
+  .coll-hb__description {
+    font-size: 1.4rem;
+    line-height: 1.7;
+    color: #555;
+    max-width: 540px;
+    margin: 0;
+  }
+
+  .coll-hb__description p {
+    margin: 0;
+  }
+
+  /* ── Toolbar: style the Dawn drawer facets to match the design ── */
+  .coll-hb__toolbar {
+    padding-top: 2rem;
+    padding-bottom: 0;
+  }
+
+  /* Re-skin the drawer trigger buttons */
+  .coll-hb__facets-wrapper .facets-container-drawer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #e0ddd9;
+    border-bottom: 1px solid #e0ddd9;
+    padding: 1.2rem 0;
+    gap: 1.2rem;
+  }
+
+  /* Filter button */
+  .coll-hb__facets-wrapper .facets__open {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.8rem 1.6rem;
+    font-size: 1.3rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    border: 1px solid #c9c6c2;
+    border-radius: 2rem;
+    background: #fff;
+    color: #111;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+    text-decoration: none;
+  }
+
+  .coll-hb__facets-wrapper .facets__open:hover {
+    border-color: #111;
+  }
+
+  /* Sort button */
+  .coll-hb__facets-wrapper .facets__sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.8rem 1.6rem;
+    font-size: 1.3rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    border: 1px solid #c9c6c2;
+    border-radius: 2rem;
+    background: #fff;
+    color: #111;
+  }
+
+  /* Active filter count badge */
+  .coll-hb__facets-wrapper .facets__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.8rem;
+    height: 1.8rem;
+    padding: 0 0.4rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 50%;
+    background: #111;
+    color: #fff;
+  }
+
+  /* ── Product grid ── */
+  .coll-hb__grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--cols-desktop, 3), 1fr);
+    gap: 2.4rem 2rem;
+    padding-top: 3.2rem;
+    padding-bottom: 6rem;
+  }
+
+  @media (max-width: 989px) {
+    .coll-hb__grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2rem 1.6rem;
+    }
+  }
+
+  @media (max-width: 749px) {
+    .coll-hb__grid {
+      grid-template-columns: repeat(var(--cols-mobile, 2), 1fr);
+      gap: 2rem 1.2rem;
+    }
+  }
+
+  /* ── Product card ── */
+  .coll-hb__card {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .coll-hb__card-image {
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: #f5f5f3;
+    margin-bottom: 1.6rem;
+  }
+
+  .coll-hb__card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    transition: transform 0.5s ease;
+  }
+
+  .coll-hb__card:hover .coll-hb__card-image img {
+    transform: scale(1.04);
+  }
+
+  .coll-hb__placeholder {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: #eeeee9;
+  }
+
+  .coll-hb__card-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .coll-hb__card-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+
+  .coll-hb__card-desc {
+    font-size: 1.3rem;
+    color: #666;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .coll-hb__card-price {
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: #1a237e;
+    margin-top: 0.2rem;
+  }
+
+  /* ── Empty state ── */
+  .coll-hb__empty {
+    padding: 6rem 0;
+    font-size: 1.5rem;
+    color: #555;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.collection_heatblued.name",
+  "class": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "default": true,
+      "label": "t:sections.collection_heatblued.settings.show_description.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.collection_heatblued.settings.header_grid.content"
+    },
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "default": 24,
+      "label": "t:sections.collection_heatblued.settings.products_per_page.label"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 3,
+      "label": "t:sections.collection_heatblued.settings.columns_desktop.label"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "default": "2",
+      "label": "t:sections.collection_heatblued.settings.columns_mobile.label",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:sections.collection_heatblued.settings.header_filters.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_filtering",
+      "default": true,
+      "label": "t:sections.collection_heatblued.settings.enable_filtering.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "default": true,
+      "label": "t:sections.collection_heatblued.settings.enable_sorting.label"
+    }
+  ]
+}
+{% endschema %}
